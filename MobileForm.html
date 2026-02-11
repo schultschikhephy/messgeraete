@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 20px;
+    }
+    .title {
+      font-size: 22px;
+      font-weight: bold;
+      margin-bottom: 20px;
+    }
+    select, textarea, button {
+      width: 100%;
+      font-size: 18px;
+      padding: 10px;
+      margin-top: 10px;
+      margin-bottom: 20px;
+    }
+    button {
+      background: #4285F4;
+      color: white;
+      border: none;
+      border-radius: 6px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="title" id="deviceHeader">Loading...</div>
+
+  <label>Location</label>
+  <select id="locationField"></select>
+
+  <label>Remarks</label>
+  <textarea id="remarksField" rows="4"></textarea>
+
+  <button onclick="save()">Save</button>
+
+<script>
+  const row = <?= row ?>;
+
+  google.script.run.withSuccessHandler(function(data) {
+    document.getElementById("deviceHeader").innerHTML =
+      "Update: " + data.deviceName;
+
+    // Fill dropdown
+    const select = document.getElementById("locationField");
+    data.locations.forEach(loc => {
+      const opt = document.createElement("option");
+      opt.value = loc;
+      opt.textContent = loc;
+      select.appendChild(opt);
+    });
+
+    // Preselect existing
+    if (data.existingLocation) {
+      select.value = data.existingLocation;
+    }
+
+    if (data.existingRemarks) {
+      document.getElementById("remarksField").value = data.existingRemarks;
+    }
+
+  }).getData(row);
+
+
+  function save() {
+    const loc = document.getElementById("locationField").value;
+    const rem = document.getElementById("remarksField").value;
+
+    google.script.run.withSuccessHandler(function() {
+      alert("Saved!");
+    }).saveData(row, loc, rem);
+  }
+
+</script>
+
+</body>
+</html>
